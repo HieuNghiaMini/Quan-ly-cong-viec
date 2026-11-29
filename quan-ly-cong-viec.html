@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản Lý Công Việc Cá Nhân</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1420'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%2322d3ee' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===================== Biến thiết kế ===================== */
+:root{
+  --bg:#080b10;
+  --bg-soft:#0c1118;
+  --panel:#121924;
+  --panel-2:#16202c;
+  --border:#1e2a38;
+  --border-strong:#2c3d4f;
+  --text:#e8eef5;
+  --muted:#8fa3b5;
+  --faint:#5d7185;
+  --cyan:#22d3ee;
+  --cyan-deep:#0891b2;
+  --cyan-soft:rgba(34,211,238,.10);
+  --green:#34d399;
+  --green-soft:rgba(52,211,153,.12);
+  --amber:#fbbf24;
+  --amber-soft:rgba(251,191,36,.12);
+  --gray:#94a3b8;
+  --gray-soft:rgba(148,163,184,.12);
+  --red:#f87171;
+  --red-soft:rgba(248,113,113,.12);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.5;
+  background-image:
+    radial-gradient(900px 520px at 85% -10%, rgba(34,211,238,.07), transparent 60%),
+    radial-gradient(820px 520px at -10% 110%, rgba(56,130,246,.05), transparent 60%);
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(148,163,184,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.035) 1px,transparent 1px);
+  background-size:38px 38px;
+  -webkit-mask-image:radial-gradient(ellipse at top,black 25%,transparent 85%);
+  mask-image:radial-gradient(ellipse at top,black 25%,transparent 85%);
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+/* ===================== Khung chung ===================== */
+.layout{
+  position:relative;z-index:1;
+  max-width:1280px;margin:0 auto;padding:22px 26px 40px;
+  display:grid;grid-template-columns:1.65fr 1fr;gap:22px;align-items:start;
+}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.panel{
+  background:linear-gradient(180deg,var(--panel) 0%,var(--bg-soft) 100%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 18px 16px;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ph-left{display:flex;align-items:center;gap:12px;min-width:0}
+.ph-icon{
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--cyan-soft);color:var(--cyan);border:1px solid rgba(34,211,238,.22);
+}
+.ph-icon svg{width:20px;height:20px}
+.panel-head h2{font-size:16px;font-weight:700;margin:0;letter-spacing:.2px}
+.ph-sub{font-size:12px;color:var(--muted);margin:2px 0 0}
+/* ===================== Thanh tiêu đề ===================== */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  max-width:1280px;margin:0 auto;padding:16px 26px;
+  border-bottom:1px solid var(--border);
+  background:rgba(8,11,16,.82);backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand-mark{
+  width:44px;height:44px;border-radius:12px;flex:0 0 44px;
+  background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(34,211,238,.05));
+  border:1px solid rgba(34,211,238,.35);
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);
+}
+.brand-mark svg{width:24px;height:24px}
+.brand h1{font-size:18px;font-weight:800;margin:0;letter-spacing:.3px}
+.brand p{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.clock-box{text-align:right;flex:0 0 auto}
+.clock{font-size:18px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:1px}
+.date{font-size:12px;color:var(--muted);margin-top:2px}
+/* ===================== Form thêm mới ===================== */
+.add-row{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.field{
+  background:var(--panel-2);border:1px solid var(--border-strong);border-radius:10px;
+  color:var(--text);padding:10px 12px;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.field:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.field::placeholder{color:var(--faint)}
+.add-row .grow{flex:1 1 220px;min-width:0}
+.select{flex:0 0 auto;cursor:pointer}
+.btn-primary{
+  background:var(--cyan);color:#06222b;border:none;font-weight:700;font-size:14px;
+  padding:10px 16px;border-radius:10px;transition:filter .15s,transform .1s;white-space:nowrap;
+}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:active{transform:scale(.98)}
+.btn-small{padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--border-strong);background:var(--panel-2);color:var(--text)}
+.btn-small.primary{background:var(--cyan);color:#06222b;border-color:transparent}
+.btn-small.ghost{color:var(--muted)}
+/* ===================== Lọc công việc ===================== */
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{
+  background:transparent;border:1px solid var(--border-strong);color:var(--muted);
+  border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:7px;
+  transition:all .15s;
+}
+.tab .count{
+  background:var(--gray-soft);color:var(--muted);border-radius:999px;
+  font-size:11px;padding:1px 7px;font-variant-numeric:tabular-nums;
+}
+.tab:hover{border-color:var(--cyan-deep);color:var(--text)}
+.tab.active{background:var(--cyan-soft);border-color:rgba(34,211,238,.45);color:var(--cyan)}
+.tab.active .count{background:rgba(34,211,238,.18);color:var(--cyan)}
+/* ===================== Danh sách việc ===================== */
+.list{display:flex;flex-direction:column;gap:9px}
+.task-item,.goal-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--panel-2);border:1px solid var(--border);
+  border-radius:12px;padding:11px 13px;
+}
+.task-item:hover,.goal-item:hover{border-color:var(--border-strong)}
+.task-item.done{opacity:.72}
+.task-item.done .task-title{text-decoration:line-through;color:var(--muted)}
+.status-btn{
+  width:24px;height:24px;border-radius:50%;flex:0 0 24px;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--gray);background:transparent;color:transparent;transition:all .15s;padding:0;
+}
+.status-btn.st-doing{border-color:var(--cyan);color:var(--cyan)}
+.status-btn.st-done{border-color:var(--green);background:var(--green);color:#06281c}
+.status-btn svg{width:13px;height:13px}
+.status-btn.st-doing svg{width:14px;height:14px;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.task-body{flex:1 1 auto;min-width:0}
+.task-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task-title{font-size:14px;font-weight:500;word-break:break-word;min-width:0}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:3px 10px;border-radius:999px;white-space:nowrap;
+}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-todo{color:var(--gray);background:var(--gray-soft)}
+.b-doing{color:var(--cyan);background:var(--cyan-soft)}
+.b-done{color:var(--green);background:var(--green-soft)}
+.task-actions{display:flex;gap:6px;flex:0 0 auto}
+.icon-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.icon-btn svg{width:15px;height:15px}
+.icon-btn:hover{background:var(--gray-soft);color:var(--text)}
+.icon-btn.danger:hover{background:var(--red-soft);color:var(--red)}
+.edit-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.edit-row .field{flex:1 1 180px;min-width:0;padding:7px 10px;font-size:13.5px}
+/* ===================== Mục tiêu ===================== */
+.goal-item{padding:10px 13px}
+.check-btn{
+  width:22px;height:22px;border-radius:7px;flex:0 0 22px;border:1.5px solid var(--border-strong);
+  background:transparent;color:transparent;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;
+}
+.check-btn svg{width:12px;height:12px}
+.check-btn.checked{background:var(--green);border-color:var(--green);color:#06281c}
+.goal-title{flex:1 1 auto;font-size:14px;word-break:break-word;min-width:0}
+.goal-item.done .goal-title{text-decoration:line-through;color:var(--muted)}
+/* ===================== Trạng thái trống ===================== */
+.empty{
+  text-align:center;padding:26px 16px;color:var(--faint);font-size:13px;
+  border:1px dashed var(--border-strong);border-radius:12px;
+}
+.empty svg{width:30px;height:30px;margin-bottom:8px;opacity:.6}
+/* ===================== Tiến độ ===================== */
+.progress-top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.pct-ring{
+  flex:0 0 auto;width:86px;height:86px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:
+    radial-gradient(closest-side,var(--panel) 78%,transparent 80% 100%),
+    conic-gradient(var(--cyan) calc(var(--p,0)*1%),var(--border-strong) 0);
+  border:1px solid var(--border);
+}
+.pct-ring .num{font-size:20px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums}
+.pct-ring .lbl{font-size:10.5px;color:var(--muted);margin-top:1px}
+.pct-col{flex:1 1 auto;min-width:0}
+.progress-track{height:12px;border-radius:999px;background:var(--border-strong);overflow:hidden}
+.progress-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,var(--cyan-deep),var(--cyan));
+  transition:width .45s ease;
+}
+.pct-note{font-size:12px;color:var(--muted);margin-top:8px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.stat-tile{
+  background:var(--panel-2);border:1px solid var(--border);border-radius:11px;padding:11px 10px;text-align:center;
+}
+.stat-tile .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-tile .k{font-size:11px;color:var(--muted);margin-top:2px}
+.stat-tile.c-todo .v{color:var(--gray)}
+.stat-tile.c-doing .v{color:var(--cyan)}
+.stat-tile.c-done .v{color:var(--green)}
+.stat-tile.c-total .v{color:var(--text)}
+/* ===================== Công cụ nhanh ===================== */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool-card{
+  display:flex;align-items:center;gap:11px;padding:12px;border-radius:12px;
+  background:var(--panel-2);border:1px solid var(--border);text-decoration:none;color:var(--text);
+  transition:border-color .15s,transform .12s,background .15s;
+}
+.tool-card:hover{border-color:rgba(34,211,238,.45);background:#182432;transform:translateY(-1px)}
+.tool-icon{
+  width:38px;height:38px;flex:0 0 38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);
+  background:var(--cyan-soft);border:1px solid rgba(34,211,238,.18);
+}
+.tool-icon svg{width:20px;height:20px}
+.tool-name{display:block;font-size:13.5px;font-weight:600;line-height:1.3}
+.tool-url{display:block;font-size:11px;color:var(--faint);margin-top:1px}
+.tool-go{margin-left:auto;color:var(--faint);flex:0 0 auto}
+.tool-card:hover .tool-go{color:var(--cyan)}
+/* ===================== Ghi chú ===================== */
+.note-area{
+  width:100%;min-height:170px;resize:vertical;
+  background:var(--panel-2);border:1px solid var(--border-strong);border-radius:12px;
+  color:var(--text);padding:13px 14px;font-size:14px;line-height:1.65;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.note-area:focus{border-color:var(--cyan-deep);box-shadow:0 0 0 3px rgba(34,211,238,.10)}
+.note-area::placeholder{color:var(--faint)}
+.note-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.note-state{display:inline-flex;align-items:center;gap:7px}
+.save-dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.save-dot.on{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.6)}
+/* ===================== Chân trang & thông báo ===================== */
+.foot{
+  position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 26px 28px;
+  font-size:12px;color:var(--faint);text-align:center;
+}
+.toast-wrap{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;flex-direction:column;gap:9px}
+.toast{
+  background:#182432;border:1px solid rgba(34,211,238,.35);color:var(--text);
+  padding:11px 16px;border-radius:11px;font-size:13.5px;font-weight:500;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);
+  transition:opacity .25s,transform .25s;max-width:320px;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+/* ===================== Responsive cơ bản ===================== */
+@media (max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  .tools-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  .layout{padding:14px}
+  .topbar{padding:14px}
+  .brand p{display:none}
+  .tools-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+    </div>
+    <div>
+      <h1>Quản Lý Công Việc Cá Nhân</h1>
+      <p>Lập kế hoạch, theo dõi tiến độ và lưu ghi chú trong ngày</p>
+    </div>
+  </div>
+  <div class="clock-box">
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="todayDate">Đang tải ngày...</div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ Cột chính ============ -->
+  <div class="col col-main">
+
+    <!-- A. Công việc hôm nay -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="ph-left">
+          <span class="ph-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.8" cy="6" r="1.1"/><circle cx="3.8" cy="12" r="1.1"/><circle cx="3.8" cy="18" r="1.1"/></svg>
+          </span>
+          <div>
+            <h2>Công việc hôm nay</h2>
+            <p class="ph-sub" id="taskSummary">Chưa có dữ liệu</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="add-row" id="taskForm" autocomplete="off">
+        <input class="field grow" id="taskInput" type="text" maxlength="160" placeholder="Nhập nội dung công việc cần làm...">
+        <select class="field select" id="taskStatus" aria-label="Trạng thái khởi tạo">
+          <option value="todo">Chưa thực hiện</option>
+          <option value="doing">Đang thực hiện</option>
+          <option value="done">Hoàn thành</option>
+        </select>
+        <button class="btn-primary" type="submit">Thêm công việc</button>
+      </form>
+
+      <div class="filter-tabs" id="filterTabs" role="tablist">
+        <button class="tab active" data-filter="all">Tất cả <span class="count" id="cntAll">0</span></button>
+        <button class="tab" data-filter="todo">Chưa thực hiện <span class="count" id="cntTodo">0</span></button>
+        <button class="tab" data-filter="doing">Đang thực hiện <span class="count" id="cntDoing">0</span></button>
+        <button class="tab" data-filter="done">Hoàn thành <span class="count" id="cntDone">0</span></button>
+      </div>
+
+      <div class="list" id="taskList"></div>
+    </section>
+
+    <!-- E. Mục tiêu hôm nay -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="ph-left">
+          <span class="ph-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+          </span>
+          <div>
+            <h2>Mục tiêu hôm nay</h2>
+            <p class="ph-sub" id="goalSummary">Đánh dấu hoàn thành khi đạt được mục tiêu</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="add-row" id="goalForm" autocomplete="off">
+        <input class="field grow" id="goalInput" type="text" maxlength="160" placeholder="Thêm mục tiêu bạn muốn hoàn thành trong ngày...">
+        <button class="btn-primary" type="submit">Thêm mục tiêu</button>
+      </form>
+
+      <div class="list" id="goalList"></div>
+    </section>
+  </div>
+
+  <!-- ============ Cột phụ ============ -->
+  <div class="col col-side">
+
+    <!-- B. Tiến độ công việc -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="ph-left">
+          <span class="ph-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+          </span>
+          <div>
+            <h2>Tiến độ công việc</h2>
+            <p class="ph-sub">Tự động cập nhật theo trạng thái công việc</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-top">
+        <div class="pct-ring" id="pctRing">
+          <div class="num" id="pctNum">0%</div>
+          <div class="lbl">Hoàn thành</div>
+        </div>
+        <div class="pct-col">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="pct-note" id="progressNote">Chưa có công việc nào</div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-tile c-total"><div class="v" id="statTotal">0</div><div class="k">Tổng công việc</div></div>
+        <div class="stat-tile c-todo"><div class="v" id="statTodo">0</div><div class="k">Chưa thực hiện</div></div>
+        <div class="stat-tile c-doing"><div class="v" id="statDoing">0</div><div class="k">Đang thực hiện</div></div>
+        <div class="stat-tile c-done"><div class="v" id="statDone">0</div><div class="k">Hoàn thành</div></div>
+      </div>
+    </section>
+
+    <!-- C. Công cụ thường dùng -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="ph-left">
+          <span class="ph-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          </span>
+          <div>
+            <h2>Công cụ thường dùng</h2>
+            <p class="ph-sub">Nhấn để mở trang công cụ trong cửa sổ mới</p>
+          </div>
+        </div>
+      </div>
+      <div class="tools-grid" id="toolsGrid"></div>
+    </section>
+
+    <!-- D. Ghi chú công việc -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="ph-left">
+          <span class="ph-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>
+          </span>
+          <div>
+            <h2>Ghi chú công việc</h2>
+            <p class="ph-sub">Nội dung được tự động lưu khi bạn gõ</p>
+          </div>
+        </div>
+      </div>
+      <textarea class="note-area" id="noteInput" placeholder="Ghi lại việc cần nhớ, ý tưởng, thông tin quan trọng hoặc dữ liệu tham khảo cho công việc..."></textarea>
+      <div class="note-foot">
+        <span class="note-state"><span class="save-dot" id="saveDot"></span><span id="noteState">Sẵn sàng để ghi</span></span>
+        <span id="noteSavedAt"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Dữ liệu công việc, mục tiêu và ghi chú được lưu cục bộ bằng Local Storage trên trình duyệt, không mất khi tải lại trang.</footer>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+'use strict';
+/* ================= Tiện ích chung ================= */
+const $=(s,c=document)=>c.querySelector(s);
+const $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const KEY={tasks:'qlcv_tasks_v1',goals:'qlcv_goals_v1',note:'qlcv_note_v1'};
+function load(k,fb){try{const v=localStorage.getItem(k);return v==null?fb:JSON.parse(v);}catch(e){return fb;}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function uid(){return 'id-'+Date.now().toString(36)+'-'+Math.random().toString(16).slice(2,8);}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const STATUS={
+  todo:{label:'Chưa thực hiện',badge:'b-todo',btn:'st-todo'},
+  doing:{label:'Đang thực hiện',badge:'b-doing',btn:'st-doing'},
+  done:{label:'Hoàn thành',badge:'b-done',btn:'st-done'}
+};
+const NEXT={todo:'doing',doing:'done',done:'todo'};
+const VALID_STATUS=Object.keys(STATUS);
+
+let state={
+  tasks:(load(KEY.tasks,[])).filter(t=>t&&VALID_STATUS.includes(t.status)),
+  goals:load(KEY.goals,[]).filter(g=>g&&typeof g.title==='string'),
+  note:load(KEY.note,''),
+  filter:'all',
+  editingTask:null,
+  editingGoal:null
+};
+const persistTasks=()=>save(KEY.tasks,state.tasks);
+const persistGoals=()=>save(KEY.goals,state.goals);
+
+const ICON={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  spin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-8.5 6"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 3 21.5l1-4.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  emptyTask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M9 8h6M9 16h3"/></svg>',
+  emptyGoal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>'
+};
+
+function toast(msg){
+  const wrap=$('#toastWrap');
+  const el=document.createElement('div');
+  el.className='toast';el.textContent=msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(()=>el.classList.add('show'));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300);},2300);
+}
+
+/* ================= A. Công việc hôm nay ================= */
+function emptyTaskText(){
+  if(state.filter==='todo')return 'Không có công việc nào ở trạng thái "Chưa thực hiện".';
+  if(state.filter==='doing')return 'Không có công việc nào đang ở trạng thái "Đang thực hiện".';
+  if(state.filter==='done')return 'Chưa có công việc nào hoàn thành. Hãy đánh dấu hoàn thành khi xong.';
+  return 'Chưa có công việc nào. Thêm công việc đầu tiên ở ô nhập liệu phía trên.';
+}
+function taskNode(t){
+  const meta=STATUS[t.status];
+  const wrap=document.createElement('div');
+  wrap.className='task-item'+(t.status==='done'?' done':'');
+  wrap.dataset.id=t.id;
+  const statusIcon=t.status==='done'?ICON.check:t.status==='doing'?ICON.spin:'';
+  let body;
+  if(state.editingTask===t.id){
+    body='<div class="edit-row">'
+      +'<input class="field" id="editTaskInput" value="'+esc(t.title)+'" maxlength="160" aria-label="Nội dung công việc">'
+      +'<button class="btn-small primary" data-action="save" type="button">Lưu</button>'
+      +'<button class="btn-small ghost" data-action="cancel" type="button">Hủy</button></div>';
+  }else{
+    body='<div class="task-body"><div class="task-title-row">'
+      +'<span class="task-title">'+esc(t.title)+'</span>'
+      +'<span class="badge '+meta.badge+'">'+meta.label+'</span>'
+      +'</div></div>';
+  }
+  wrap.innerHTML=
+    '<button class="status-btn '+meta.btn+'" data-action="cycle" title="Đổi trạng thái" aria-label="Đổi trạng thái công việc">'+statusIcon+'</button>'
+    +body
+    +'<div class="task-actions">'
+    +'<button class="icon-btn" data-action="edit" title="Chỉnh sửa công việc" aria-label="Chỉnh sửa công việc">'+ICON.pencil+'</button>'
+    +'<button class="icon-btn danger" data-action="delete" title="Xóa công việc" aria-label="Xóa công việc">'+ICON.trash+'</button>'
+    +'</div>';
+  return wrap;
+}
+function renderTasks(){
+  const list=$('#taskList');
+  const filtered=state.tasks.filter(t=>state.filter==='all'||t.status===state.filter);
+  list.innerHTML='';
+  if(!filtered.length){
+    list.innerHTML='<div class="empty">'+ICON.emptyTask+'<div>'+emptyTaskText()+'</div></div>';
+  }else{
+    filtered.forEach(t=>list.appendChild(taskNode(t)));
+  }
+  const c={all:state.tasks.length,todo:0,doing:0,done:0};
+  state.tasks.forEach(t=>{c[t.status]++;});
+  $('#cntAll').textContent=c.all;$('#cntTodo').textContent=c.todo;
+  $('#cntDoing').textContent=c.doing;$('#cntDone').textContent=c.done;
+  $('#taskSummary').textContent=c.all===0?'Chưa có dữ liệu công việc':('Tổng '+c.all+' công việc · '+c.done+' đã hoàn thành');
+  if(state.editingTask){
+    const inp=$('#editTaskInput');
+    if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+  }
+}
+$('#taskForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const inp=$('#taskInput');
+  const title=inp.value.trim();
+  if(!title){toast('Vui lòng nhập nội dung công việc');inp.focus();return;}
+  state.tasks.unshift({id:uid(),title:title,status:$('#taskStatus').value,created:Date.now()});
+  persistTasks();inp.value='';
+  renderTasks();renderProgress();
+  toast('Đã thêm công việc mới');inp.focus();
+});
+$('#filterTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(!b)return;
+  state.filter=b.dataset.filter;
+  $$('#filterTabs .tab').forEach(t=>t.classList.toggle('active',t===b));
+  renderTasks();
+});
+$('#taskList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-action]');if(!btn)return;
+  const item=e.target.closest('.task-item');if(!item)return;
+  const t=state.tasks.find(x=>x.id===item.dataset.id);if(!t)return;
+  const act=btn.dataset.action;
+  if(act==='cycle'){
+    t.status=NEXT[t.status];
+    persistTasks();renderTasks();renderProgress();
+    toast('Trạng thái: '+STATUS[t.status].label);
+  }else if(act==='edit'){
+    state.editingTask=t.id;renderTasks();
+  }else if(act==='save'){
+    const inp=$('#editTaskInput');
+    const v=inp?inp.value.trim():'';
+    if(!v){toast('Nội dung không được để trống');return;}
+    t.title=v;state.editingTask=null;
+    persistTasks();renderTasks();
+    toast('Đã lưu chỉnh sửa công việc');
+  }else if(act==='cancel'){
+    state.editingTask=null;renderTasks();
+  }else if(act==='delete'){
+    state.tasks=state.tasks.filter(x=>x.id!==t.id);
+    if(state.editingTask===t.id)state.editingTask=null;
+    persistTasks();renderTasks();renderProgress();
+    toast('Đã xóa công việc');
+  }
+});
+$('#taskList').addEventListener('keydown',e=>{
+  if(e.target.id!=='editTaskInput')return;
+  if(e.key==='Enter'){e.preventDefault();const b=e.target.parentElement.querySelector('[data-action="save"]');if(b)b.click();}
+  if(e.key==='Escape'){state.editingTask=null;renderTasks();}
+});
+
+/* ================= E. Mục tiêu hôm nay ================= */
+function goalNode(g){
+  const wrap=document.createElement('div');
+  wrap.className='goal-item'+(g.done?' done':'');
+  wrap.dataset.id=g.id;
+  let body;
+  if(state.editingGoal===g.id){
+    body='<div class="edit-row" style="flex:1 1 auto;min-width:0">'
+      +'<input class="field" id="editGoalInput" value="'+esc(g.title)+'" maxlength="160" aria-label="Nội dung mục tiêu">'
+      +'<button class="btn-small primary" data-action="save" type="button">Lưu</button>'
+      +'<button class="btn-small ghost" data-action="cancel" type="button">Hủy</button></div>';
+  }else{
+    body='<span class="goal-title">'+esc(g.title)+'</span>';
+  }
+  wrap.innerHTML=
+    '<button class="check-btn '+(g.done?'checked':'')+'" data-action="toggle" aria-label="Đánh dấu hoàn thành mục tiêu">'+(g.done?ICON.check:'')+'</button>'
+    +body
+    +'<div class="task-actions">'
+    +'<button class="icon-btn" data-action="edit" title="Chỉnh sửa mục tiêu" aria-label="Chỉnh sửa mục tiêu">'+ICON.pencil+'</button>'
+    +'<button class="icon-btn danger" data-action="delete" title="Xóa mục tiêu" aria-label="Xóa mục tiêu">'+ICON.trash+'</button>'
+    +'</div>';
+  return wrap;
+}
+function renderGoals(){
+  const list=$('#goalList');
+  list.innerHTML='';
+  if(!state.goals.length){
+    list.innerHTML='<div class="empty">'+ICON.emptyGoal+'<div>Chưa có mục tiêu nào. Hãy thêm mục tiêu đầu tiên cho ngày hôm nay.</div></div>';
+  }else{
+    state.goals.forEach(g=>list.appendChild(goalNode(g)));
+  }
+  const done=state.goals.filter(g=>g.done).length;
+  $('#goalSummary').textContent=state.goals.length?(done+'/'+state.goals.length+' mục tiêu đã hoàn thành'):'Đánh dấu hoàn thành khi đạt được mục tiêu';
+  if(state.editingGoal){
+    const inp=$('#editGoalInput');
+    if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+  }
+}
+$('#goalForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const inp=$('#goalInput');
+  const title=inp.value.trim();
+  if(!title){toast('Vui lòng nhập nội dung mục tiêu');inp.focus();return;}
+  state.goals.unshift({id:uid(),title:title,done:false,created:Date.now()});
+  persistGoals();inp.value='';renderGoals();
+  toast('Đã thêm mục tiêu mới');inp.focus();
+});
+$('#goalList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-action]');if(!btn)return;
+  const item=e.target.closest('.goal-item');if(!item)return;
+  const g=state.goals.find(x=>x.id===item.dataset.id);if(!g)return;
+  const act=btn.dataset.action;
+  if(act==='toggle'){
+    g.done=!g.done;persistGoals();renderGoals();
+    toast(g.done?'Chúc mừng, mục tiêu đã hoàn thành!':'Đã bỏ đánh dấu mục tiêu');
+  }else if(act==='edit'){
+    state.editingGoal=g.id;renderGoals();
+  }else if(act==='save'){
+    const inp=$('#editGoalInput');
+    const v=inp?inp.value.trim():'';
+    if(!v){toast('Nội dung không được để trống');return;}
+    g.title=v;state.editingGoal=null;
+    persistGoals();renderGoals();
+    toast('Đã lưu chỉnh sửa mục tiêu');
+  }else if(act==='cancel'){
+    state.editingGoal=null;renderGoals();
+  }else if(act==='delete'){
+    state.goals=state.goals.filter(x=>x.id!==g.id);
+    if(state.editingGoal===g.id)state.editingGoal=null;
+    persistGoals();renderGoals();
+    toast('Đã xóa mục tiêu');
+  }
+});
+$('#goalList').addEventListener('keydown',e=>{
+  if(e.target.id!=='editGoalInput')return;
+  if(e.key==='Enter'){e.preventDefault();const b=e.target.parentElement.querySelector('[data-action="save"]');if(b)b.click();}
+  if(e.key==='Escape'){state.editingGoal=null;renderGoals();}
+});
+
+/* ================= B. Tiến độ công việc ================= */
+function renderProgress(){
+  const total=state.tasks.length;
+  let done=0,doing=0,todo=0;
+  state.tasks.forEach(t=>{
+    if(t.status==='done')done++;else if(t.status==='doing')doing++;else todo++;
+  });
+  const pct=total?Math.round(done/total*100):0;
+  $('#pctNum').textContent=pct+'%';
+  $('#pctRing').style.setProperty('--p',pct);
+  $('#progressFill').style.width=pct+'%';
+  $('#statTotal').textContent=total;
+  $('#statTodo').textContent=todo;
+  $('#statDoing').textContent=doing;
+  $('#statDone').textContent=done;
+  $('#progressNote').textContent=total===0
+    ?'Chưa có công việc nào — thêm công việc để theo dõi tiến độ'
+    :('Đã hoàn thành '+done+'/'+total+' công việc ('+pct+'%)');
+}
+
+/* ================= C. Công cụ thường dùng ================= */
+const TOOLS=[
+  {name:'CapCut',url:'https://www.capcut.com/',host:'capcut.com',kind:'capcut'},
+  {name:'Adobe Photoshop',url:'https://www.adobe.com/products/photoshop.html',host:'adobe.com',kind:'mono',label:'Ps'},
+  {name:'Adobe Premiere Pro',url:'https://www.adobe.com/products/premiere.html',host:'adobe.com',kind:'mono',label:'Pr'},
+  {name:'DaVinci Resolve',url:'https://www.blackmagicdesign.com/products/davinciresolve/',host:'blackmagicdesign.com',kind:'wave'},
+  {name:'Figma',url:'https://www.figma.com/',host:'figma.com',kind:'figma'},
+  {name:'Canva',url:'https://www.canva.com/',host:'canva.com',kind:'star'},
+  {name:'Notion',url:'https://www.notion.so/',host:'notion.so',kind:'mono',label:'N'},
+  {name:'YouTube Studio',url:'https://studio.youtube.com/',host:'studio.youtube.com',kind:'yt'}
+];
+function toolIcon(t){
+  switch(t.kind){
+    case 'capcut':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7.5 6L6.3 10M12 6l-1.2 4M16.5 6l-1.2 4"/></svg>';
+    case 'mono':
+      return '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" font-family="inherit">'+t.label+'</text></svg>';
+    case 'wave':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>';
+    case 'figma':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 3h3v6H9a3 3 0 0 1 0-6z"/><path d="M12 3h3a3 3 0 0 1 0 6h-3z"/><path d="M9 9h3v6H9a3 3 0 1 1 0-6z"/><circle cx="15" cy="12" r="3"/><path d="M9 15h3v3a3 3 0 1 1-3-3z"/></svg>';
+    case 'star':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.9 5.4 5.6.2-4.4 3.5 1.6 5.4L12 14.9 7.3 17.5l1.6-5.4L4.5 8.6l5.6-.2z"/></svg>';
+    case 'yt':
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4.5"/><path d="M10.2 9.6l4.8 2.4-4.8 2.4z" fill="currentColor" stroke="none"/></svg>';
+    default:
+      return '';
+  }
+}
+function renderTools(){
+  const g=$('#toolsGrid');
+  g.innerHTML=TOOLS.map(t=>
+    '<a class="tool-card" href="'+t.url+'" target="_blank" rel="noopener noreferrer" title="Mở trang '+t.name+'">'
+    +'<span class="tool-icon">'+toolIcon(t)+'</span>'
+    +'<span style="min-width:0"><span class="tool-name">'+t.name+'</span><span class="tool-url">'+t.host+'</span></span>'
+    +'<span class="tool-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>'
+    +'</a>'
+  ).join('');
+}
+
+/* ================= D. Ghi chú công việc (tự động lưu) ================= */
+const noteInput=$('#noteInput');
+noteInput.value=state.note;
+let noteTimer=null;
+noteInput.addEventListener('input',()=>{
+  state.note=noteInput.value;
+  $('#noteState').textContent='Đang nhập...';
+  $('#saveDot').classList.remove('on');
+  clearTimeout(noteTimer);
+  noteTimer=setTimeout(()=>{
+    save(KEY.note,state.note);
+    const now=new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+    $('#noteState').textContent='Đã lưu tự động';
+    $('#noteSavedAt').textContent='Lúc '+now;
+    $('#saveDot').classList.add('on');
+  },600);
+});
+
+/* ================= Đồng hồ ngày tháng ================= */
+function tick(){
+  const now=new Date();
+  $('#clock').textContent=new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
+  $('#todayDate').textContent=new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);
+}
+tick();setInterval(tick,1000);
+
+/* ================= Khởi tạo ================= */
+function renderAll(){renderTasks();renderGoals();renderProgress();}
+renderTools();
+renderAll();
+</script>
+</body>
+</html>
